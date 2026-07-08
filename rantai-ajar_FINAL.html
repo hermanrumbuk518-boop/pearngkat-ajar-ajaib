@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rantai Ajar — Generator Perangkat Pembelajaran Kurikulum Merdeka</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FBFCFF;
+      --surface: #FFFFFF;
+      --ink: #16233F;
+      --ink-soft: #55628A;
+      --ink-faint: #93A0C2;
+      --blue: #2E6BFF;
+      --blue-deep: #1B4FDB;
+      --blue-soft: #E9EFFF;
+      --yellow: #FFC83D;
+      --yellow-soft: #FFF6DE;
+      --green: #2FAE72;
+      --green-soft: #E4F8ED;
+      --coral: #FF6B57;
+      --coral-soft: #FFE9E4;
+      --border: #E4E9F5;
+      --shadow: 0 8px 24px -12px rgba(22, 35, 63, 0.18);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(1100px 500px at 100% -10%, #FFF6DE55, transparent),
+        radial-gradient(900px 500px at -10% 10%, #E4F8ED66, transparent),
+        var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: 'Baloo 2', system-ui, sans-serif;
+      margin: 0;
+    }
+
+    .mono {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* ---------- layout ---------- */
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 20px 80px;
+    }
+
+    header.top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 4px 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand .mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-family: 'Baloo 2';
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .brand .name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand .tag {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin-top: -2px;
+    }
+
+    .brand .credit {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue-deep);
+      margin-top: 3px;
+      letter-spacing: .01em;
+    }
+
+    .betabadge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--blue-deep);
+      background: var(--blue-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #cfdcff;
+    }
+
+    /* ---------- chain stepper (signature element) ---------- */
+    .chain {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 2px;
+      margin: 6px 0 28px;
+      padding: 18px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .chain-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 78px;
+      position: relative;
+      flex: 1;
+    }
+
+    .chain-node .dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--ink-faint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-faint);
+      transition: all .25s ease;
+      z-index: 2;
+      background: var(--surface);
+    }
+
+    .chain-node .lbl {
+      font-size: 11.5px;
+      text-align: center;
+      color: var(--ink-faint);
+      font-weight: 600;
+      line-height: 1.2;
+      transition: color .2s;
+    }
+
+    .chain-node .line {
+      position: absolute;
+      top: 17px;
+      left: calc(-50% + 17px);
+      width: calc(100% - 34px);
+      height: 2px;
+      background-image: linear-gradient(to right, var(--ink-faint) 40%, transparent 0%);
+      background-size: 8px 2px;
+      background-repeat: repeat-x;
+      z-index: 1;
+    }
+
+    .chain-node:first-child .line {
+      display: none;
+    }
+
+    .chain-node.done .dot {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .chain-node.done .lbl {
+      color: var(--green);
+    }
+
+    .chain-node.done .line {
+      background-image: linear-gradient(to right, var(--green), var(--green));
+    }
+
+    .chain-node.active .dot {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      box-shadow: 0 0 0 5px var(--blue-soft);
+    }
+
+    .chain-node.active .lbl {
+      color: var(--blue-deep);
+    }
+
+    /* ---------- main grid ---------- */
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width:900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card+.card {
+      margin-top: 16px;
+    }
+
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .card .sub {
+      color: var(--ink-soft);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 12px 0 5px;
+    }
+
+    label:first-of-type {
+      margin-top: 0;
+    }
+
+    input[type=text],
+    input[type=number],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-soft);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.5;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      margin-top: 4px;
+    }
+
+    .locked-note {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      background: var(--yellow-soft);
+      border: 1px solid #ffe6a8;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      color: #8a6300;
+      margin-top: 14px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: transform .1s, box-shadow .15s, opacity .15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--blue-deep));
+      color: #fff;
+      box-shadow: 0 6px 16px -6px rgba(46, 107, 255, .55);
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 8px 20px -6px rgba(46, 107, 255, .7);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--blue-deep);
+      border: 1.5px solid var(--blue-soft);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--blue-soft);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .btn-ghost:hover {
+      background: #F1F3FA;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      border-radius: 9px;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-coral {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* ---------- tabs / output ---------- */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-faint);
+      background: #F1F3FA;
+      border: 1.5px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab .status {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-faint);
+    }
+
+    .tab.enabled {
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+
+    .tab.enabled .status {
+      background: var(--green);
+    }
+
+    .tab.current {
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+      border-color: #cfdcff;
+    }
+
+    .tab.current .status {
+      background: var(--blue);
+    }
+
+    .doc-shell {
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .doc-head {
+      background: linear-gradient(135deg, var(--blue-soft), #fff);
+      padding: 16px 20px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+
+    .doc-head table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .doc-head td {
+      padding: 2px 6px 2px 0;
+      color: var(--ink-soft);
+    }
+
+    .doc-head td.v {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .doc-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .doc-title-row h3 {
+      font-size: 16px;
+      color: var(--blue-deep);
+    }
+
+    .doc-content {
+      padding: 22px 24px;
+      min-height: 120px;
+      line-height: 1.65;
+      font-size: 14.5px;
+    }
+
+    .doc-content[contenteditable="true"] {
+      outline: 2px dashed var(--yellow);
+      outline-offset: 6px;
+      border-radius: 8px;
+    }
+
+    .doc-content h2,
+    .doc-content h3,
+    .doc-content h4 {
+      font-family: 'Plus Jakarta Sans';
+      color: var(--blue-deep);
+      margin: 18px 0 8px;
+    }
+
+    .doc-content h2:first-child,
+    .doc-content h3:first-child {
+      margin-top: 0;
+    }
+
+    .doc-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px;
+      font-size: 13.5px;
+    }
+
+    .doc-content th,
+    .doc-content td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .doc-content th {
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+    }
+
+    .doc-content ul,
+    .doc-content ol {
+      padding-left: 20px;
+      margin: 6px 0;
+    }
+
+    .doc-content p {
+      margin: 8px 0;
+    }
+
+    .doc-empty {
+      padding: 50px 24px;
+      text-align: center;
+      color: var(--ink-faint);
+    }
+
+    .doc-empty .ico {
+      font-size: 34px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-meaningful {
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+    }
+
+    .badge-mindful {
+      background: var(--coral-soft);
+      color: #c23f2c;
+    }
+
+    .badge-joyful {
+      background: var(--yellow-soft);
+      color: #8a6300;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 26px 24px;
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid var(--blue-soft);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .errbox {
+      background: var(--coral-soft);
+      border: 1px solid #ffc9bd;
+      color: #a33222;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .tp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tp-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .tp-item.selected {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .tp-item .txt {
+      font-size: 13.5px;
+    }
+
+    .tp-item .txt b {
+      color: var(--blue-deep);
+    }
+
+    .tp-item .ind {
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      margin-top: 3px;
+    }
+
+    .pillbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: #1c7a4c;
+    }
+
+    footer.note {
+      text-align: center;
+      color: var(--ink-faint);
+      font-size: 12px;
+      margin-top: 36px;
+      line-height: 1.7;
+    }
+
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 35, 63, .5);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .confirm-overlay.open {
+      display: flex;
+    }
+
+    .confirm-box {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .confirm-box h3 {
+      font-size: 16.5px;
+      margin-bottom: 10px;
+    }
+
+    .confirm-box p {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .confirm-box .btns {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .confirm-box .btns .btn {
+      width: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .history-item .t {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .history-item .s {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .print-modal {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+    }
+
+    .print-modal.open {
+      display: flex;
+    }
+
+    .print-modal-bar {
+      padding: 12px 20px;
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      align-items: center;
+      background: var(--blue-soft);
+      flex-shrink: 0;
+    }
+
+    .print-modal-bar .hint2 {
+      margin-right: auto;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    .print-modal-inner {
+      flex: 1;
+      overflow: auto;
+      padding: 30px 40px;
+    }
+
+    #print-modal-content {
+      max-width: 800px;
+      margin: 0 auto;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #16233F;
+    }
+
+    .printdoc-title {
+      font-size: 19px;
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
+    .printdoc-sub {
+      text-align: center;
+      color: #55628A;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+
+    .printdoc-id {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 22px;
+      font-size: 12.5px;
+    }
+
+    .printdoc-id td {
+      padding: 5px 9px;
+      border: 1px solid #ddd;
+    }
+
+    .printdoc-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 16px;
+      font-size: 13px;
+    }
+
+    .printdoc-content th,
+    .printdoc-content td {
+      border: 1px solid #999;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .printdoc-content th {
+      background: #E9EFFF;
+    }
+
+    .printdoc-content h2,
+    .printdoc-content h3,
+    .printdoc-content h4 {
+      color: #1B4FDB;
+      margin: 16px 0 6px;
+    }
+
+    @media print {
+      body>*:not(.print-modal) {
+        display: none !important;
+      }
+
+      .print-modal {
+        position: static !important;
+        display: block !important;
+        background: #fff;
+      }
+
+      .print-modal-bar {
+        display: none !important;
+      }
+
+      .print-modal-inner {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="print-modal" id="print-modal">
+    <div class="print-modal-bar">
+      <span class="hint2">Pratinjau dokumen — gunakan tombol Cetak untuk menyimpan sebagai PDF.</span>
+      <button class="btn btn-primary btn-sm" style="width:auto;" onclick="window.print()">🖨️ Cetak / Simpan sebagai
+        PDF</button>
+      <button class="btn btn-outline btn-sm" onclick="closePrintModal()">✕ Tutup</button>
+    </div>
+    <div class="print-modal-inner">
+      <div id="print-modal-content"></div>
+    </div>
+  </div>
+  <div class="confirm-overlay" id="confirm-modal">
+    <div class="confirm-box">
+      <h3>🔄 Reset ke Paket Baru?</h3>
+      <p>Semua isian & dokumen yang sedang dikerjakan akan dikosongkan (yang belum disimpan ke Riwayat Sesi akan
+        hilang). Paket yang sudah tersimpan di Riwayat Sesi tetap aman. Lanjutkan?</p>
+      <div class="btns">
+        <button class="btn btn-outline btn-sm" onclick="closeConfirmModal()">Batal</button>
+        <button class="btn btn-coral btn-sm" onclick="confirmResetApp()">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+
+    <header class="top">
+      <div class="brand">
+        <div class="mark">RA</div>
+        <div>
+          <div class="name">Rantai Ajar</div>
+          <div class="tag">Generator Perangkat Pembelajaran &middot; Kurikulum Merdeka &middot; Deep Learning</div>
+          <div class="credit">Karya HERMAN, S.Pd. &middot; SDN 2 LEMBAR SELATAN</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="btn btn-outline btn-sm" style="width:auto;" onclick="resetApp()">🔄 Reset / Paket Baru</button>
+        <div class="betabadge">Ditenagai Claude &middot; MVP</div>
+      </div>
+    </header>
+
+    <!-- CHAIN STEPPER -->
+    <div class="chain" id="chain"></div>
+
+    <div class="grid">
+      <!-- ============ LEFT: FORM PANEL ============ -->
+      <div>
+        <div class="card" id="card-identitas">
+          <h2>1&middot; Identitas Dokumen</h2>
+          <div class="sub">Diisi sekali, otomatis diterapkan &amp; dikunci di semua dokumen turunan.</div>
+
+          <label>Nama Sekolah</label>
+          <input type="text" id="f-sekolah" placeholder="SD Negeri 01 Denpasar">
+
+          <div class="row2">
+            <div>
+              <label>Kelas</label>
+              <select id="f-kelas">
+                <option value="">Pilih kelas</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+                <option>6</option>
+              </select>
+            </div>
+            <div>
+              <label>Fase</label>
+              <select id="f-fase">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+              </select>
+            </div>
+          </div>
+
+          <label>Mata Pelajaran</label>
+          <select id="f-mapel">
+            <option value="">Pilih mata pelajaran</option>
+            <option>Bahasa Indonesia</option>
+            <option>Matematika</option>
+            <option>Ilmu Pengetahuan Alam dan Sosial (IPAS)</option>
+            <option>Pendidikan Pancasila</option>
+            <option>Pendidikan Agama dan Budi Pekerti</option>
+            <option>Seni Rupa</option>
+            <option>Seni Musik</option>
+            <option>Seni Tari</option>
+            <option>Seni Teater</option>
+            <option>Pendidikan Jasmani, Olahraga dan Kesehatan (PJOK)</option>
+            <option>Bahasa Inggris</option>
+            <option>Informatika</option>
+            <option>Muatan Lokal</option>
+            <option>Lainnya</option>
+          </select>
+          <input type="text" id="f-mapel-lain" placeholder="Tuliskan mata pelajaran"
+            style="display:none; margin-top:8px;">
+
+          <div class="row2">
+            <div>
+              <label>Semester</label>
+              <select id="f-semester">
+                <option value="Ganjil">Ganjil</option>
+                <option value="Genap">Genap</option>
+                <option value="Ganjil dan Genap">Ganjil dan Genap</option>
+              </select>
+            </div>
+            <div>
+              <label>Tahun Pelajaran</label>
+              <input type="text" id="f-tapel" placeholder="2026/2027">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label>Penyusun (Guru)</label>
+              <input type="text" id="f-guru" placeholder="Nama guru">
+            </div>
+            <div>
+              <label>NIP (opsional)</label>
+              <input type="text" id="f-nip" placeholder="—" inputmode="numeric">
+            </div>
+          </div>
+
+          <div class="locked-note">🔒 Setelah menyimpan, kolom ini terkunci selama sesi paket ini agar semua dokumen
+            tetap selaras.</div>
+          <button class="btn btn-primary" style="margin-top:14px;" id="btn-save-identitas"
+            onclick="saveIdentitas()">Simpan &amp; Lanjutkan →</button>
+        </div>
+
+        <div class="card" id="card-cp" style="display:none;">
+          <h2>2&middot; Capaian Pembelajaran</h2>
+          <div class="sub">Tempel teks CP resmi, lalu (opsional) beri tema prioritas untuk pendekatan Deep Learning.
+          </div>
+          <label>Capaian Pembelajaran (CP)</label>
+          <textarea id="f-cp" placeholder="Tempelkan teks Capaian Pembelajaran di sini..."></textarea>
+          <label>Tema / Topik Prioritas (opsional)</label>
+          <input type="text" id="f-tema" placeholder="Contoh: kearifan lokal, lingkungan hidup, kewirausahaan">
+          <div class="row2">
+            <div>
+              <label>Minggu Efektif Semester Ganjil</label>
+              <input type="number" id="f-minggu-ganjil" value="18" min="1" max="24">
+            </div>
+            <div>
+              <label>Minggu Efektif Semester Genap</label>
+              <input type="number" id="f-minggu-genap" value="18" min="1" max="24">
+            </div>
+          </div>
+          <div class="hint">Kiri = minggu efektif semester ganjil, kanan = semester genap. Dipakai untuk menyusun Prota.
+          </div>
+
+          <div>
+            <label>Jumlah Jam Pembelajaran per Minggu (JP)</label>
+            <input type="number" id="f-jp-minggu" value="4" min="1" max="40">
+          </div>
+          <div class="hint">Jumlah JP mata pelajaran ini dalam satu minggu. Dipakai untuk menghitung total alokasi waktu
+            pada Prota &amp; Prosem.</div>
+
+          <button class="btn btn-primary" style="margin-top:16px;" id="btn-save-cp" onclick="saveCP()">Simpan &amp;
+            Mulai Generate →</button>
+        </div>
+
+        <div class="card" id="card-generate" style="display:none;">
+          <h2>3&middot; Buat Perangkat</h2>
+          <div class="sub">Klik berjenjang — setiap dokumen memakai dokumen sebelumnya sebagai konteks.</div>
+          <div class="toolbar" style="flex-direction:column; align-items:stretch;">
+            <button class="btn btn-outline" id="gen-prota" onclick="genProta()">① Buat Program Tahunan (Prota)</button>
+            <button class="btn btn-outline" id="gen-prosem1" onclick="genProsem1()" disabled>② Buat Program Semester 1
+              (Ganjil)</button>
+            <button class="btn btn-outline" id="gen-prosem2" onclick="genProsem2()" disabled>③ Buat Program Semester 2
+              (Genap)</button>
+            <button class="btn btn-outline" id="gen-atp1" onclick="genATP1()" disabled>④ Buat Alur Tujuan Pembelajaran
+              Semester 1 (Ganjil)</button>
+            <button class="btn btn-outline" id="gen-atp2" onclick="genATP2()" disabled>⑤ Buat Alur Tujuan Pembelajaran
+              Semester 2 (Genap)</button>
+          </div>
+          <div class="hint">Setelah ATP Semester 1 atau Semester 2 siap, pilih satu Tujuan Pembelajaran pada tab ATP
+            terkait di panel kanan untuk melanjutkan ke Modul Ajar → LKS → Penilaian Formatif.</div>
+        </div>
+
+        <div class="card" id="card-history">
+          <h2 style="font-size:15px;">🗂️ Riwayat Sesi</h2>
+          <div class="sub" style="margin-bottom:10px;">Tersimpan sementara di sesi ini (hilang saat halaman ditutup).
+          </div>
+          <div id="history-list">
+            <div class="hint">Belum ada paket tersimpan.</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="saveToHistory()">💾 Simpan paket saat ini ke riwayat</button>
+        </div>
+      </div>
+
+      <!-- ============ RIGHT: OUTPUT PANEL ============ -->
+      <div>
+        <div class="card">
+          <div class="tabs" id="tabs"></div>
+          <div id="output-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="note">
+      Rantai Ajar menghasilkan draf awal dengan bantuan AI — selalu tinjau &amp; sesuaikan sebelum digunakan di
+      kelas.<br>
+      Dibuat mengikuti PRD "Website Generator Perangkat Pembelajaran Kurikulum Merdeka Berbasis Deep Learning".
+    </footer>
+  </div>
+
+  <script>
+    /* ================= STATE ================= */
+    const STAGES = [
+      { key: 'identitas', label: 'Identitas' },
+      { key: 'cp', label: 'CP' },
+      { key: 'prota', label: 'Prota' },
+      { key: 'prosem1', label: 'Prosem 1' },
+      { key: 'prosem2', label: 'Prosem 2' },
+      { key: 'atp1', label: 'ATP 1' },
+      { key: 'atp2', label: 'ATP 2' },
+      { key: 'modul', label: 'Modul Ajar' },
+      { key: 'lks', label: 'LKS' },
+      { key: 'penilaian', label: 'Penilaian' },
+    ];
+    let state = {
+      identitas: null, cp: '', tema: '', mingguGanjil: 18, mingguGenap: 18, jpMinggu: 4,
+      docs: { prota: null, prosem1: null, prosem2: null, atp1: null, atp2: null, tpList1: null, tpList2: null, selectedTP: null, modul: null, lks: null, penilaian: null },
+      currentTab: 'atp1',
+      history: []
+    };
+
+    /* ================= CLAUDE API HELPER ================= */
+    // GANTI URL di bawah ini dengan URL Worker Anda setelah proses deploy
+    // (lihat PANDUAN_SETUP.md). Contoh: "https://rantai-ajar-proxy.namaanda.workers.dev"
+    const PROXY_URL = "https://holy-morning-ca42.mahsun-komite.workers.dev";
+
+    async function callClaude(system, user, opts = {}) {
+      const body = {
+        model: "claude-sonnet-4-6",
+        max_tokens: opts.maxTokens || 3000,
+        system: system,
+        messages: [{ role: "user", content: user }]
+      };
+      let lastErr;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch(PROXY_URL, {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const text = (data.content || []).map(b => b.type === "text" ? b.text : "").join("\n").trim();
+          if (!text) throw new Error("Respons kosong");
+          return text;
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr;
+    }
+    function stripFence(t) { return t.replace(/^```(json|html)?/i, '').replace(/```$/, '').trim(); }
+    function sanitizeHTML(h) { return h.replace(/<script[\s\S]*?<\/script>/gi, ''); }
+    /* Parsing JSON yang lebih toleran: menangani teks pembuka/penutup dan pagar kode
+       yang kadang tetap disisipkan model meski sudah diminta "hanya JSON". */
+    function parseJSONLoose(text) {
+      const t = stripFence(text);
+      try { return JSON.parse(t); } catch (e) { }
+      const arrMatch = t.match(/\[[\s\S]*\]/);
+      if (arrMatch) { try { return JSON.parse(arrMatch[0]); } catch (e) { } }
+      const objMatch = t.match(/\{[\s\S]*\}/);
+      if (objMatch) { try { return JSON.parse(objMatch[0]); } catch (e) { } }
+      throw new Error('Format JSON dari AI tidak valid');
+    }
+
+    /* ================= IDENTITAS STEP ================= */
+    document.getElementById('f-kelas').addEventListener('change', e => {
+      const k = parseInt(e.target.value || 0);
+      const fase = k <= 2 ? 'A' : (k <= 4 ? 'B' : 'C');
+      if (k) document.getElementById('f-fase').value = fase;
+    });
+    document.getElementById('f-mapel').addEventListener('change', e => {
+      document.getElementById('f-mapel-lain').style.display = e.target.value === 'Lainnya' ? 'block' : 'none';
+    });
+
+    function saveIdentitas() {
+      const sekolah = document.getElementById('f-sekolah').value.trim();
+      const kelas = document.getElementById('f-kelas').value;
+      const fase = document.getElementById('f-fase').value;
+      let mapel = document.getElementById('f-mapel').value;
+      if (mapel === 'Lainnya') mapel = document.getElementById('f-mapel-lain').value.trim();
+      const semester = document.getElementById('f-semester').value;
+      let tapel = document.getElementById('f-tapel').value.trim();
+      const guru = document.getElementById('f-guru').value.trim();
+      const nip = document.getElementById('f-nip').value.trim();
+
+      if (!sekolah || !kelas || !mapel || !guru) {
+        alert('Mohon lengkapi Nama Sekolah, Kelas, Mata Pelajaran, dan Penyusun terlebih dahulu.');
+        return;
+      }
+      if (!tapel) {
+        const y = new Date().getFullYear();
+        tapel = `${y}/${y + 1}`;
+        document.getElementById('f-tapel').value = tapel;
+      }
+      state.identitas = { sekolah, kelas, fase, mapel, semester, tapel, guru, nip };
+      ['f-sekolah', 'f-kelas', 'f-fase', 'f-mapel', 'f-mapel-lain', 'f-semester', 'f-tapel', 'f-guru', 'f-nip'].forEach(id => {
+        document.getElementById(id).disabled = true;
+      });
+      document.getElementById('btn-save-identitas').textContent = '✓ Identitas Terkunci';
+      document.getElementById('btn-save-identitas').disabled = true;
+      document.getElementById('card-cp').style.display = 'block';
+      updateChain('identitas');
+      document.getElementById('card-cp').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function saveCP() {
+      const cp = document.getElementById('f-cp').value.trim();
+      if (!cp) { alert('Mohon isi teks Capaian Pembelajaran.'); return; }
+      state.cp = cp;
+      state.tema = document.getElementById('f-tema').value.trim();
+      state.mingguGanjil = document.getElementById('f-minggu-ganjil').value || 18;
+      state.mingguGenap = document.getElementById('f-minggu-genap').value || 18;
+      state.jpMinggu = document.getElementById('f-jp-minggu').value || 4;
+      document.getElementById('f-cp').disabled = true;
+      document.getElementById('f-tema').disabled = true;
+      document.getElementById('f-minggu-ganjil').disabled = true;
+      document.getElementById('f-minggu-genap').disabled = true;
+      document.getElementById('f-jp-minggu').disabled = true;
+      document.getElementById('btn-save-cp').textContent = '✓ CP Tersimpan';
+      document.getElementById('btn-save-cp').disabled = true;
+      document.getElementById('card-generate').style.display = 'block';
+      updateChain('cp');
+      renderTabs(); renderOutput();
+      document.getElementById('card-generate').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    /* ================= RESET / PAKET BARU ================= */
+    function resetApp() {
+      const adaIsi = state.identitas || state.cp || state.docs.prota || state.docs.atp1 || state.docs.atp2;
+      if (adaIsi) {
+        document.getElementById('confirm-modal').classList.add('open');
+      } else {
+        doResetApp();
+      }
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+    }
+    function confirmResetApp() {
+      closeConfirmModal();
+      doResetApp();
+    }
+    function doResetApp() {
+      // 1) reset state, riwayat sesi TIDAK dihapus
+      state.identitas = null;
+      state.cp = ''; state.tema = ''; state.mingguGanjil = 18; state.mingguGenap = 18; state.jpMinggu = 4;
+      state.docs = { prota: null, prosem1: null, prosem2: null, atp1: null, atp2: null, tpList1: null, tpList2: null, selectedTP: null, modul: null, lks: null, penilaian: null };
+      state.currentTab = 'atp1';
+      state._editing = null;
+      state._tpError = null;
+      state._selectedTPKey = null;
+
+      // 2) buka kunci & kosongkan field Identitas
+      const idFields = ['f-sekolah', 'f-kelas', 'f-fase', 'f-mapel', 'f-mapel-lain', 'f-semester', 'f-tapel', 'f-guru', 'f-nip'];
+      idFields.forEach(id => {
+        const el = document.getElementById(id);
+        el.disabled = false;
+        if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = '';
+      });
+      document.getElementById('f-mapel-lain').style.display = 'none';
+      document.getElementById('f-semester').value = 'Ganjil';
+      document.getElementById('btn-save-identitas').textContent = 'Simpan & Lanjutkan →';
+      document.getElementById('btn-save-identitas').disabled = false;
+
+      // 3) buka kunci & kosongkan field CP
+      ['f-cp', 'f-tema'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('f-minggu-ganjil').value = 18;
+      document.getElementById('f-minggu-genap').value = 18;
+      document.getElementById('f-jp-minggu').value = 4;
+      ['f-cp', 'f-tema', 'f-minggu-ganjil', 'f-minggu-genap', 'f-jp-minggu'].forEach(id => document.getElementById(id).disabled = false);
+      document.getElementById('btn-save-cp').textContent = 'Simpan & Mulai Generate →';
+      document.getElementById('btn-save-cp').disabled = false;
+
+      // 4) sembunyikan kartu tahap lanjutan
+      document.getElementById('card-cp').style.display = 'none';
+      document.getElementById('card-generate').style.display = 'none';
+
+      // 5) reset tombol generate berjenjang
+      document.getElementById('gen-prota').disabled = false;
+      document.getElementById('gen-prosem1').disabled = true;
+      document.getElementById('gen-prosem2').disabled = true;
+      document.getElementById('gen-atp1').disabled = true;
+      document.getElementById('gen-atp2').disabled = true;
+
+      // 6) reset chain, tabs, output
+      updateChain('');
+      renderTabs();
+      renderOutput();
+
+      document.getElementById('card-identitas').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* ================= CHAIN RENDER ================= */
+    function updateChain(doneUpTo) {
+      const order = STAGES.map(s => s.key);
+      const doneIdx = order.indexOf(doneUpTo);
+      const chain = document.getElementById('chain');
+      chain.innerHTML = STAGES.map((s, i) => {
+        let cls = '';
+        if (i < doneIdx || (i === doneIdx)) cls = 'done';
+        if (i === doneIdx + 1) cls = 'active';
+        return `<div class="chain-node ${cls}">
+      <div class="line"></div>
+      <div class="dot">${cls === 'done' ? '✓' : (i + 1)}</div>
+      <div class="lbl">${s.label}</div>
+    </div>`;
+      }).join('');
+    }
+    updateChain('');
+
+    /* ================= TABS ================= */
+    const TAB_DEFS = [
+      { key: 'atp1', label: '📘 ATP Semester 1' },
+      { key: 'atp2', label: '📘 ATP Semester 2' },
+      { key: 'modul', label: '🧩 Modul Ajar' },
+      { key: 'lks', label: '📝 LKS' },
+      { key: 'penilaian', label: '✅ Penilaian' },
+      { key: 'prota', label: '🗓️ Prota' },
+      { key: 'prosem1', label: '📆 Prosem 1' },
+      { key: 'prosem2', label: '📆 Prosem 2' },
+    ];
+    function renderTabs() {
+      const tabs = document.getElementById('tabs');
+      tabs.innerHTML = TAB_DEFS.map(t => {
+        const enabled = !!state.docs[t.key] || t.key === 'atp1' || t.key === 'atp2';
+        const cur = state.currentTab === t.key ? 'current' : '';
+        return `<div class="tab ${enabled ? 'enabled' : ''} ${cur}" onclick="${enabled ? `switchTab('${t.key}')` : ''}">
+      <span class="status"></span>${t.label}
+    </div>`;
+      }).join('');
+    }
+    function switchTab(key) { state.currentTab = key; renderTabs(); renderOutput(); }
+
+    /* ================= IDENTITY HEADER for docs ================= */
+    function idHeaderHTML() {
+      if (!state.identitas) return '';
+      const d = state.identitas;
+      return `<table>
+    <tr><td>Sekolah</td><td class="v">${d.sekolah}</td><td>Fase / Kelas</td><td class="v">${d.fase} / ${d.kelas}</td></tr>
+    <tr><td>Mata Pelajaran</td><td class="v">${d.mapel}</td><td>Semester</td><td class="v">${d.semester}</td></tr>
+    <tr><td>Tahun Pelajaran</td><td class="v">${d.tapel || '—'}</td><td>Penyusun</td><td class="v">${d.guru}</td></tr>
+    <tr><td>NIP</td><td class="v" colspan="3">${d.nip || '—'}</td></tr>
+  </table>`;
+    }
+
+    /* ================= OUTPUT RENDER ================= */
+    function renderOutput() {
+      const area = document.getElementById('output-area');
+      const key = state.currentTab;
+      const label = TAB_DEFS.find(t => t.key === key).label.replace(/^\S+\s/, '');
+
+      if (key === 'atp1') return renderATPTab(area, 'atp1', 'tpList1', 'Alur Tujuan Pembelajaran Semester 1 (Ganjil)', 'Ganjil');
+      if (key === 'atp2') return renderATPTab(area, 'atp2', 'tpList2', 'Alur Tujuan Pembelajaran Semester 2 (Genap)', 'Genap');
+      if (key === 'modul') return renderSimpleDoc(area, 'modul', 'Modul Ajar', !state.docs.selectedTP);
+      if (key === 'lks') return renderSimpleDoc(area, 'lks', 'Lembar Kerja Siswa (LKS)', !state.docs.modul);
+      if (key === 'penilaian') return renderSimpleDoc(area, 'penilaian', 'Penilaian Formatif Harian', !state.docs.modul);
+      if (key === 'prota') return renderSimpleDoc(area, 'prota', 'Program Tahunan (Prota)', false, true);
+      if (key === 'prosem1') return renderSimpleDoc(area, 'prosem1', 'Program Semester 1 (Ganjil)', false, true);
+      if (key === 'prosem2') return renderSimpleDoc(area, 'prosem2', 'Program Semester 2 (Genap)', false, true);
+    }
+
+    function docToolbar(key, title) {
+      return `<div class="toolbar">
+    <button class="btn btn-outline btn-sm" onclick="toggleEdit('${key}')">✏️ ${state._editing === key ? 'Selesai Edit' : 'Edit Manual'}</button>
+    <button class="btn btn-outline btn-sm" onclick="regenerate('${key}')">🔄 Regenerasi</button>
+    <button class="btn btn-green btn-sm" onclick="exportPDF('${key}','${title}')">🖨️ Ekspor PDF</button>
+    <button class="btn btn-coral btn-sm" onclick="exportDoc('${key}','${title}')">📄 Ekspor .doc</button>
+  </div>`;
+    }
+
+    function renderSimpleDoc(area, key, title, blocked, standalone) {
+      const doc = state.docs[key];
+      if (!doc && !blocked && key !== 'prota' && key !== 'prosem1' && key !== 'prosem2') {
+        area.innerHTML = emptyState(title, "Dokumen ini akan muncul setelah tahap sebelumnya selesai.");
+        return;
+      }
+      if (!doc && blocked) {
+        area.innerHTML = emptyState(title, key === 'modul' ? "Pilih salah satu Tujuan Pembelajaran di tab ATP terlebih dahulu." : "Selesaikan Modul Ajar terlebih dahulu.");
+        return;
+      }
+      if (!doc) {
+        area.innerHTML = emptyState(title, "Klik tombol generate di panel kiri untuk membuat dokumen ini.");
+        return;
+      }
+      area.innerHTML = `
+    ${docToolbar(key, title)}
+    <div class="doc-shell">
+      <div class="doc-head">${idHeaderHTML()}</div>
+      <div class="doc-content" id="content-${key}" ${state._editing === key ? 'contenteditable="true"' : ''}>${doc}</div>
+    </div>`;
+    }
+
+    function emptyState(title, msg) {
+      return `<div class="doc-empty"><div class="ico">📄</div><b>${title}</b><p style="max-width:360px;margin:8px auto 0;">${msg}</p></div>`;
+    }
+
+    function renderATPTab(area, key, tpKey, title, semesterLabel) {
+      const doc = state.docs[key];
+      if (!doc) {
+        const stepLabel = key === 'atp1' ? '④ Buat Alur Tujuan Pembelajaran Semester 1 (Ganjil)' : '⑤ Buat Alur Tujuan Pembelajaran Semester 2 (Genap)';
+        area.innerHTML = emptyState(title, `Klik "${stepLabel}" di panel kiri setelah Program Semester ${semesterLabel} tersimpan.`);
+        return;
+      }
+      const tpList = state.docs[tpKey] || [];
+      const hasTP = tpList.length > 0;
+      const tpHTML = tpList.map(tp => {
+        const sel = state.docs.selectedTP && state.docs.selectedTP.id === tp.id && state._selectedTPKey === key;
+        return `<div class="tp-item ${sel ? 'selected' : ''}">
+      <div class="txt"><b>TP ${tp.id}.</b> ${tp.tp}<div class="ind">Indikator: ${tp.indikator || '-'} &middot; ${tp.jp || '-'} JP</div></div>
+      <button class="btn btn-sm ${sel ? 'btn-green' : 'btn-outline'}" onclick='pickTP(${JSON.stringify(tp).replace(/'/g, "&apos;")}, "${key}")'>${sel ? '✓ Dipilih' : 'Pilih → Modul Ajar'}</button>
+    </div>`;
+      }).join('');
+      const tpErr = (state._tpError && state._tpError[key]) || null;
+      const tpBlock = hasTP ? `<div class="tp-list">${tpHTML}</div>` : `
+    <div class="errbox">⚠️ <div><b>Daftar Tujuan Pembelajaran belum berhasil diekstrak.</b><br>
+    ${tpErr ? tpErr + '<br>' : ''}Dokumen ATP di atas tetap tersimpan; coba ekstrak ulang daftar TP-nya.
+    <br><button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="extractTPList('${key}','${tpKey}')">Coba Ekstrak Ulang</button></div></div>`;
+      area.innerHTML = `
+    ${docToolbar(key, title)}
+    <div class="doc-shell">
+      <div class="doc-head">${idHeaderHTML()}</div>
+      <div class="doc-content" id="content-${key}" ${state._editing === key ? 'contenteditable="true"' : ''}>${doc}</div>
+    </div>
+    <div style="margin-top:18px;">
+      <h3 style="font-size:14.5px; margin-bottom:10px;">Pilih Tujuan Pembelajaran (Semester ${semesterLabel}) untuk dilanjutkan ke Modul Ajar</h3>
+      ${tpBlock}
+    </div>`;
+    }
+
+    function toggleEdit(key) {
+      state._editing = state._editing === key ? null : key;
+      if (state._editing === null) {
+        const el = document.getElementById('content-' + key);
+        if (el) state.docs[key] = el.innerHTML;
+      }
+      renderOutput();
+    }
+
+    /* ================= GENERATION STAGES ================= */
+    function loadingHTML(msg) { return `<div class="loading"><div class="spinner"></div>${msg}</div>`; }
+    function errorHTML(key, msg, retryFn) {
+      return `<div class="errbox">⚠️ <div><b>Gagal membuat dokumen.</b><br>${msg}<br>
+    <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="${retryFn}">Coba Lagi</button></div></div>`;
+    }
+
+    const SYS_BASE = "Anda adalah asisten penyusun perangkat pembelajaran untuk guru Sekolah Dasar di Indonesia, mengikuti Kurikulum Merdeka dan pendekatan Pembelajaran Mendalam (deep learning: meaningful, mindful, joyful). Tulis dalam Bahasa Indonesia baku sesuai kaidah kepenulisan dokumen kependidikan. Balas HANYA dengan fragmen HTML bersih (gunakan tag h3/h4, table, ul/ol, p) TANPA tag <html>/<body>, TANPA markdown, TANPA blok kode (tanpa ```). Jangan mengulang tabel identitas sekolah karena sudah ditampilkan terpisah.";
+
+    async function genProta() {
+      const btn = document.getElementById('gen-prota');
+      btn.disabled = true;
+      state.currentTab = 'prota'; renderTabs();
+      document.getElementById('output-area').innerHTML = loadingHTML('Menyusun Program Tahunan...');
+      const d = state.identitas;
+      const user = `Susun Program Tahunan (Prota) berdasarkan:
+Capaian Pembelajaran: ${state.cp}
+Kelas: ${d.kelas}, Fase: ${d.fase}, Mata Pelajaran: ${d.mapel}, Tahun Pelajaran: ${d.tapel}
+Minggu efektif semester ganjil: ${state.mingguGanjil}, semester genap: ${state.mingguGenap}
+Jumlah Jam Pembelajaran per Minggu (JP): ${state.jpMinggu}
+Total alokasi waktu semester ganjil: ${state.mingguGanjil * state.jpMinggu} JP, semester genap: ${state.mingguGenap * state.jpMinggu} JP.
+Buat tabel berisi kolom: No, Elemen/Materi Pokok, Alokasi Waktu (JP), Semester (Ganjil/Genap), untuk sebaran satu tahun ajaran, dengan total JP per semester sesuai perhitungan di atas.`;
+      try {
+        const html = sanitizeHTML(await callClaude(SYS_BASE, user));
+        state.docs.prota = html;
+        document.getElementById('gen-prosem1').disabled = false;
+        document.getElementById('gen-prosem2').disabled = false;
+        updateChain('prota');
+        renderTabs(); renderOutput();
+      } catch (e) {
+        document.getElementById('output-area').innerHTML = errorHTML('prota', e.message, 'genProta()');
+      } finally { btn.disabled = false; }
+    }
+
+    async function genProsemFor(semesterLabel, key, btnId) {
+      const btn = document.getElementById(btnId);
+      btn.disabled = true;
+      state.currentTab = key; renderTabs();
+      document.getElementById('output-area').innerHTML = loadingHTML(`Menyusun Program Semester ${semesterLabel}...`);
+      const d = state.identitas;
+      const user = `Berdasarkan Program Tahunan berikut (format HTML):
+${state.docs.prota}
+
+Susun Program Semester (Prosem) untuk semester ${semesterLabel}, Kelas ${d.kelas} Fase ${d.fase}, mata pelajaran ${d.mapel}.
+Jumlah Jam Pembelajaran per Minggu (JP): ${state.jpMinggu}.
+Buat dalam bentuk matriks/tabel: baris = Materi Pokok (ambil dari Prota yang sesuai semester ${semesterLabel}), kolom = Bulan berjalan pada semester tersebut, isi sel = alokasi JP atau tanda distribusi minggu, konsisten dengan ${state.jpMinggu} JP per minggu.`;
+      try {
+        const html = sanitizeHTML(await callClaude(SYS_BASE, user));
+        state.docs[key] = html;
+        if (key === 'prosem1') document.getElementById('gen-atp1').disabled = false;
+        if (key === 'prosem2') document.getElementById('gen-atp2').disabled = false;
+        updateChain(key);
+        renderTabs(); renderOutput();
+      } catch (e) {
+        document.getElementById('output-area').innerHTML = errorHTML(key, e.message, `genProsem${key === 'prosem1' ? '1' : '2'}()`);
+      } finally { btn.disabled = false; }
+    }
+    async function genProsem1() { return genProsemFor('Ganjil', 'prosem1', 'gen-prosem1'); }
+    async function genProsem2() { return genProsemFor('Genap', 'prosem2', 'gen-prosem2'); }
+
+    async function genATPFor(semesterLabel, key, btnId, tpKey) {
+      const btn = document.getElementById(btnId);
+      btn.disabled = true;
+      state.currentTab = key; renderTabs();
+      document.getElementById('output-area').innerHTML = loadingHTML(`Menyusun Alur Tujuan Pembelajaran Semester ${semesterLabel}...`);
+      const d = state.identitas;
+      const prosemKey = semesterLabel === 'Ganjil' ? 'prosem1' : 'prosem2';
+      const user = `Berdasarkan Program Semester ${semesterLabel} berikut (format HTML):
+${state.docs[prosemKey]}
+
+dan Capaian Pembelajaran: ${state.cp}
+Kelas: ${d.kelas}, Fase: ${d.fase}, Mata Pelajaran: ${d.mapel}${state.tema ? ", dengan mempertimbangkan tema prioritas: " + state.tema : ""}.
+Susun Alur Tujuan Pembelajaran (ATP) khusus untuk semester ${semesterLabel} saja. Berisi: alur keterkaitan antar elemen/materi pada semester ini, lalu tabel dengan kolom No, Tujuan Pembelajaran (TP), Lingkup Materi, Indikator Ketercapaian, Estimasi Alokasi Waktu (JP). Buat 4-7 TP yang runtut secara logis khusus materi semester ${semesterLabel}, beri penomoran eksplisit "TP 1", "TP 2", dst pada kolom Tujuan Pembelajaran.`;
+      try {
+        const html = sanitizeHTML(await callClaude(SYS_BASE, user, { maxTokens: 3500 }));
+        state.docs[key] = html;
+        state.docs[tpKey] = null;
+        state._tpError = state._tpError || {};
+        state._tpError[key] = null;
+        updateChain(key);
+        await extractTPList(key, tpKey);
+      } catch (e) {
+        document.getElementById('output-area').innerHTML = errorHTML(key, e.message, `genATP${semesterLabel === 'Ganjil' ? '1' : '2'}()`);
+      } finally { btn.disabled = false; }
+    }
+    async function genATP1() { return genATPFor('Ganjil', 'atp1', 'gen-atp1', 'tpList1'); }
+    async function genATP2() { return genATPFor('Genap', 'atp2', 'gen-atp2', 'tpList2'); }
+
+    async function extractTPList(key, tpKey) {
+      document.getElementById('output-area').innerHTML = loadingHTML('Mengekstrak daftar Tujuan Pembelajaran...');
+      const sysJson = "Anda adalah asisten yang mengekstrak daftar Tujuan Pembelajaran (TP) dari sebuah dokumen ATP menjadi larik JSON. Balas HANYA dengan larik JSON valid, tanpa markdown, tanpa blok kode, tanpa teks pembuka atau penutup apa pun, dengan struktur persis: [{\"id\":1,\"tp\":\"rumusan tujuan pembelajaran\",\"indikator\":\"indikator ketercapaian singkat\",\"jp\":4}]. Gunakan teks polos (tanpa tag HTML) pada setiap nilai string, dan escape tanda kutip ganda jika muncul di dalam teks.";
+      const jsonUser = `Dokumen ATP (fragmen HTML) berikut ini:
+${state.docs[key]}
+
+Ekstrak semua Tujuan Pembelajaran yang tercantum di dalamnya menjadi larik JSON sesuai format yang diminta, urut sesuai penomoran TP pada dokumen.`;
+      try {
+        const raw = await callClaude(sysJson, jsonUser, { maxTokens: 2000 });
+        const parsed = parseJSONLoose(raw);
+        const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.tp_list) ? parsed.tp_list : null);
+        if (!list || !list.length) throw new Error('Daftar TP kosong atau tidak dikenali.');
+        state.docs[tpKey] = list;
+        state._tpError = state._tpError || {};
+        state._tpError[key] = null;
+      } catch (e) {
+        state.docs[tpKey] = state.docs[tpKey] || [];
+        state._tpError = state._tpError || {};
+        state._tpError[key] = e.message;
+      }
+      state.currentTab = key;
+      renderTabs(); renderOutput();
+    }
+
+    function pickTP(tp, key) {
+      state.docs.selectedTP = tp;
+      state._selectedTPKey = key;
+      state.docs.modul = null; state.docs.lks = null; state.docs.penilaian = null;
+      const tpKey = key === 'atp1' ? 'tpList1' : 'tpList2';
+      const title = key === 'atp1' ? 'Alur Tujuan Pembelajaran Semester 1 (Ganjil)' : 'Alur Tujuan Pembelajaran Semester 2 (Genap)';
+      const semesterLabel = key === 'atp1' ? 'Ganjil' : 'Genap';
+      renderATPTab(document.getElementById('output-area'), key, tpKey, title, semesterLabel);
+      genModul();
+    }
+
+    async function genModul() {
+      state.currentTab = 'modul'; renderTabs();
+      document.getElementById('output-area').innerHTML = loadingHTML('Menyusun Modul Ajar dengan pendekatan Deep Learning...');
+      const d = state.identitas;
+      const tp = state.docs.selectedTP;
+      const user = `Susun Modul Ajar untuk Tujuan Pembelajaran berikut:
+"${tp.tp}" (Indikator: ${tp.indikator}, estimasi ${tp.jp} JP)
+Kelas: ${d.kelas}, Fase: ${d.fase}, Mata Pelajaran: ${d.mapel}${state.tema ? ", tema prioritas: " + state.tema : ""}.
+Susun berturut-turut: Tujuan Pembelajaran; Profil Pelajar Pancasila yang relevan; lalu Kegiatan Pembelajaran (Pendahuluan, Inti, Penutup) yang secara eksplisit menandai unsur <b>Meaningful</b> (kaitkan dengan kehidupan nyata siswa), <b>Mindful</b> (refleksi & metakognisi), dan <b>Joyful</b> (aktivitas kolaboratif/permainan/eksplorasi) menggunakan elemen <span class="badge badge-meaningful">Meaningful</span> <span class="badge badge-mindful">Mindful</span> <span class="badge badge-joyful">Joyful</span> sebagai penanda inline sebelum kalimat kegiatan terkait; lalu Media, Alat, dan Sumber Belajar; lalu Diferensiasi Pembelajaran untuk siswa dengan capaian berbeda.`;
+      try {
+        const html = sanitizeHTML(await callClaude(SYS_BASE, user, { maxTokens: 3500 }));
+        state.docs.modul = html;
+        updateChain('modul');
+        renderTabs(); renderOutput();
+      } catch (e) {
+        document.getElementById('output-area').innerHTML = errorHTML('modul', e.message, 'genModul()');
+      }
+    }
+
+    async function genLKS() {
+      state.currentTab = 'lks'; renderTabs();
+      document.getElementById('output-area').innerHTML = loadingHTML('Menyusun Lembar Kerja Siswa...');
+      const d = state.identitas;
+      const user = `Berdasarkan Modul Ajar berikut (format HTML):
+${state.docs.modul}
+
+Susun Lembar Kerja Siswa (LKS) yang selaras dengan Kegiatan Inti pada Modul Ajar di atas, untuk kelas ${d.kelas}. Sertakan: judul aktivitas, instruksi langkah demi langkah yang jelas dan ramah anak, ruang jawab (gunakan garis/kotak placeholder), serta petunjuk visual sederhana (gambarkan dengan deskripsi ikon emoji, misal 🖍️ 📏 ✂️) yang relevan.`;
+      try {
+        const html = sanitizeHTML(await callClaude(SYS_BASE, user));
+        state.docs.lks = html;
+        updateChain('lks');
+        renderTabs(); renderOutput();
+      } catch (e) {
+        document.getElementById('output-area').innerHTML = errorHTML('lks', e.message, 'genLKS()');
+      }
+    }
+
+    async function genPenilaian() {
+      state.currentTab = 'penilaian'; renderTabs();
+      document.getElementById('output-area').innerHTML = loadingHTML('Menyusun Penilaian Formatif...');
+      const tp = state.docs.selectedTP;
+      const user = `Berdasarkan Tujuan Pembelajaran "${tp.tp}" dengan indikator "${tp.indikator}", susun Penilaian Formatif Harian berisi:
+1) Kisi-kisi penilaian (tabel: TP, Indikator, Teknik Penilaian, Bentuk Instrumen)
+2) Instrumen penilaian (soal singkat / unjuk kerja / lembar observasi sesuai jenis materi)
+3) Rubrik penilaian sederhana (tabel: Kriteria, Skala Capaian 1-4 dengan deskripsi tiap level).`;
+      try {
+        const html = sanitizeHTML(await callClaude(SYS_BASE, user));
+        state.docs.penilaian = html;
+        updateChain('penilaian');
+        renderTabs(); renderOutput();
+      } catch (e) {
+        document.getElementById('output-area').innerHTML = errorHTML('penilaian', e.message, 'genPenilaian()');
+      }
+    }
+
+    /* auto-chain modul -> lks -> penilaian with explicit buttons appended after each render */
+    const _origRenderSimpleDoc = renderSimpleDoc;
+    renderSimpleDoc = function (area, key, title, blocked, standalone) {
+      _origRenderSimpleDoc(area, key, title, blocked, standalone);
+      if (key === 'modul' && state.docs.modul && !state.docs.lks) {
+        area.insertAdjacentHTML('beforeend', `<div style="margin-top:16px;"><button class="btn btn-primary" onclick="genLKS()">Lanjut → Buat LKS</button></div>`);
+      }
+      if (key === 'lks' && state.docs.lks && !state.docs.penilaian) {
+        area.insertAdjacentHTML('beforeend', `<div style="margin-top:16px;"><button class="btn btn-primary" onclick="genPenilaian()">Lanjut → Buat Penilaian Formatif</button></div>`);
+      }
+      if (key === 'penilaian' && state.docs.penilaian) {
+        area.insertAdjacentHTML('beforeend', `<div class="pillbar"><span class="pill">✓ Paket lengkap untuk TP ini siap diekspor</span></div>`);
+      }
+    };
+
+    function regenerate(key) {
+      if (key === 'prota') return genProta();
+      if (key === 'prosem1') return genProsem1();
+      if (key === 'prosem2') return genProsem2();
+      if (key === 'atp1') return genATP1();
+      if (key === 'atp2') return genATP2();
+      if (key === 'modul') return genModul();
+      if (key === 'lks') return genLKS();
+      if (key === 'penilaian') return genPenilaian();
+    }
+
+    /* ================= EXPORT ================= */
+    const DOC_TITLES = { prota: 'Program Tahunan', prosem1: 'Program Semester 1 (Ganjil)', prosem2: 'Program Semester 2 (Genap)', atp1: 'Alur Tujuan Pembelajaran Semester 1 (Ganjil)', atp2: 'Alur Tujuan Pembelajaran Semester 2 (Genap)', modul: 'Modul Ajar', lks: 'Lembar Kerja Siswa', penilaian: 'Penilaian Formatif Harian' };
+
+    function buildPrintableInner(title, content) {
+      const d = state.identitas || {};
+      return `
+    <h1 class="printdoc-title">${title}</h1>
+    <div class="printdoc-sub">Kurikulum Merdeka &middot; Pendekatan Pembelajaran Mendalam</div>
+    <div class="printdoc-sub" style="font-weight:700;color:#1B4FDB;">Karya HERMAN, S.Pd. &middot; SDN 2 LEMBAR SELATAN</div>
+    <table class="printdoc-id">
+      <tr><td><b>Sekolah</b></td><td>${d.sekolah || ''}</td><td><b>Fase/Kelas</b></td><td>${d.fase || ''} / ${d.kelas || ''}</td></tr>
+      <tr><td><b>Mapel</b></td><td>${d.mapel || ''}</td><td><b>Semester</b></td><td>${d.semester || ''}</td></tr>
+      <tr><td><b>Tahun Pelajaran</b></td><td>${d.tapel || '—'}</td><td><b>Penyusun</b></td><td>${d.guru || ''}</td></tr>
+      <tr><td><b>NIP</b></td><td colspan="3">${d.nip || '—'}</td></tr>
+    </table>
+    <div class="printdoc-content">${content}</div>`;
+    }
+
+    function exportPDF(key, titleFallback) {
+      const doc = state.docs[key];
+      if (!doc) { alert('Dokumen belum tersedia.'); return; }
+      const title = DOC_TITLES[key] || titleFallback;
+      document.getElementById('print-modal-content').innerHTML = buildPrintableInner(title, doc);
+      document.getElementById('print-modal').classList.add('open');
+    }
+    function closePrintModal() {
+      document.getElementById('print-modal').classList.remove('open');
+    }
+
+    function exportDoc(key, titleFallback) {
+      const doc = state.docs[key];
+      if (!doc) { alert('Dokumen belum tersedia.'); return; }
+      const title = DOC_TITLES[key] || titleFallback;
+      const inner = buildPrintableInner(title, doc);
+      const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+  <head><meta charset="utf-8"><title>${title}</title>
+  <style>
+    body{ font-family:'Segoe UI', Arial, sans-serif; color:#16233F; padding:20px; }
+    h1{ font-size:18px; text-align:center; margin-bottom:2px; }
+    div{ font-size:13px; }
+    table{ width:100%; border-collapse:collapse; margin:10px 0 16px; font-size:12.5px; }
+    th,td{ border:1px solid #999; padding:6px 9px; text-align:left; }
+    th{ background:#E9EFFF; }
+    h2,h3,h4{ color:#1B4FDB; margin:14px 0 6px; }
+  </style></head><body>${inner}</body></html>`;
+      try {
+        const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${title.replace(/\s+/g, '_')}.doc`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (e) {
+        alert('Gagal mengunduh file .doc: ' + e.message + '. Coba gunakan tombol Ekspor PDF sebagai alternatif.');
+      }
+    }
+
+    /* ================= HISTORY (session only, in-memory) ================= */
+    function saveToHistory() {
+      if (!state.identitas) { alert('Lengkapi identitas terlebih dahulu.'); return; }
+      const snap = JSON.parse(JSON.stringify({ identitas: state.identitas, cp: state.cp, docs: state.docs }));
+      state.history.push({ id: Date.now(), time: new Date().toLocaleString('id-ID'), snap });
+      renderHistory();
+    }
+    function renderHistory() {
+      const el = document.getElementById('history-list');
+      if (!state.history.length) { el.innerHTML = '<div class="hint">Belum ada paket tersimpan.</div>'; return; }
+      el.innerHTML = state.history.map(h => `
+    <div class="history-item">
+      <div><div class="t">${h.snap.identitas.mapel} — Kelas ${h.snap.identitas.kelas}</div><div class="s">${h.time}</div></div>
+      <button class="btn btn-outline btn-sm" onclick="loadHistory(${h.id})">Buka</button>
+    </div>`).join('');
+    }
+    function loadHistory(id) {
+      const h = state.history.find(x => x.id === id);
+      if (!h) return;
+      state.identitas = h.snap.identitas; state.cp = h.snap.cp; state.docs = h.snap.docs;
+      document.getElementById('card-cp').style.display = 'block';
+      document.getElementById('card-generate').style.display = 'block';
+      updateChain(state.docs.penilaian ? 'penilaian' : (state.docs.modul ? 'modul' : (state.docs.atp2 ? 'atp2' : (state.docs.atp1 ? 'atp1' : 'cp'))));
+      renderTabs(); state.currentTab = 'atp1'; renderOutput();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* init */
+    renderTabs();
+  </script>
+</body>
+
+</html>
